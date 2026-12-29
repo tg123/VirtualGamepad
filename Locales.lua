@@ -12,6 +12,7 @@ LOCALES.enUS = {
 	autoHide = "Hide automatically",
 	autoHideTooltip = "Collapse the gamepad while none of its keys can be clicked, and expand it when a window opens. In combat, the invisible keys still block clicks.",
 	options = "Options",
+	feedback = "Feedback",
 	gamepadOnly = "This only works while the game shows its gamepad UI.",
 
 	hintsHeader = "Clickable A, B, X and Y hints",
@@ -38,6 +39,7 @@ LOCALES.deDE = {
 	autoHide = "Automatisch ausblenden",
 	autoHideTooltip = "Klappt das Gamepad ein, solange keine seiner Tasten angeklickt werden kann, und klappt es aus, wenn sich ein Fenster öffnet. Im Kampf blockieren die unsichtbaren Tasten weiterhin Klicks.",
 	options = "Optionen",
+	feedback = "Feedback",
 	gamepadOnly = "Das funktioniert nur, solange das Spiel seine Gamepad-Oberfläche anzeigt.",
 
 	hintsHeader = "Anklickbare Hinweise für A, B, X, Y",
@@ -64,6 +66,7 @@ LOCALES.esES = {
 	autoHide = "Ocultar automáticamente",
 	autoHideTooltip = "Contrae el mando mientras no se pueda hacer clic en ninguno de sus botones y lo expande al abrirse una ventana. En combate, los botones invisibles siguen bloqueando los clics.",
 	options = "Opciones",
+	feedback = "Comentarios",
 	gamepadOnly = "Esto solo funciona mientras el juego muestra su interfaz para mando.",
 
 	hintsHeader = "Indicaciones A, B, X, Y con clic",
@@ -91,6 +94,7 @@ LOCALES.frFR = {
 	autoHide = "Masquer automatiquement",
 	autoHideTooltip = "Réduit la manette tant qu’aucun de ses boutons n’est cliquable et la déploie quand une fenêtre s’ouvre. En combat, les boutons invisibles bloquent toujours les clics.",
 	options = "Options",
+	feedback = "Commentaires",
 	gamepadOnly = "Cela ne fonctionne que lorsque le jeu affiche son interface pour manette.",
 
 	hintsHeader = "Indications A, B, X, Y cliquables",
@@ -117,6 +121,7 @@ LOCALES.itIT = {
 	autoHide = "Nascondi automaticamente",
 	autoHideTooltip = "Riduce il controller finché nessuno dei suoi pulsanti è cliccabile e lo espande quando si apre una finestra. In combattimento, i pulsanti invisibili bloccano comunque i clic.",
 	options = "Opzioni",
+	feedback = "Feedback",
 	gamepadOnly = "Funziona solo mentre il gioco mostra l'interfaccia per controller.",
 
 	hintsHeader = "Indicazioni A, B, X, Y cliccabili",
@@ -143,6 +148,7 @@ LOCALES.koKR = {
 	autoHide = "자동으로 숨기기",
 	autoHideTooltip = "클릭할 수 있는 버튼이 없으면 게임패드를 접고, 창이 열리면 펼칩니다. 전투 중에는 보이지 않는 버튼도 클릭을 막습니다.",
 	options = "설정",
+	feedback = "피드백",
 	gamepadOnly = "게임이 게임패드 UI를 표시할 때만 사용할 수 있습니다.",
 
 	hintsHeader = "클릭할 수 있는 A, B, X, Y 안내",
@@ -169,6 +175,7 @@ LOCALES.ptBR = {
 	autoHide = "Ocultar automaticamente",
 	autoHideTooltip = "Recolhe o controle enquanto nenhum dos seus botões puder ser clicado e o expande quando uma janela se abre. Em combate, os botões invisíveis continuam bloqueando cliques.",
 	options = "Opções",
+	feedback = "Feedback",
 	gamepadOnly = "Isto só funciona enquanto o jogo mostra a interface para controle.",
 
 	hintsHeader = "Dicas A, B, X, Y clicáveis",
@@ -195,6 +202,7 @@ LOCALES.ruRU = {
 	autoHide = "Скрывать автоматически",
 	autoHideTooltip = "Сворачивает геймпад, пока ни одну из его кнопок нельзя нажать, и разворачивает его при открытии окна. В бою невидимые кнопки по-прежнему блокируют щелчки.",
 	options = "Настройки",
+	feedback = "Обратная связь",
 	gamepadOnly = "Это работает, только пока игра показывает интерфейс для геймпада.",
 
 	hintsHeader = "Нажимаемые подсказки A, B, X, Y",
@@ -221,6 +229,7 @@ LOCALES.zhCN = {
 	autoHide = "自动隐藏",
 	autoHideTooltip = "没有按键可以点时收起手柄，打开窗口时展开。战斗中，看不见的按键仍然会挡住点击。",
 	options = "选项",
+	feedback = "反馈",
 	gamepadOnly = "只有游戏处于手柄界面时才能使用。",
 
 	hintsHeader = "可以点击的 A、B、X、Y 提示",
@@ -247,6 +256,7 @@ LOCALES.zhTW = {
 	autoHide = "自動隱藏",
 	autoHideTooltip = "沒有按鍵可以點時收起手把，打開視窗時展開。戰鬥中，看不見的按鍵仍然會擋住點擊。",
 	options = "選項",
+	feedback = "意見回饋",
 	gamepadOnly = "只有遊戲處於手把介面時才能使用。",
 
 	hintsHeader = "可以點擊的 A、B、X、Y 提示",

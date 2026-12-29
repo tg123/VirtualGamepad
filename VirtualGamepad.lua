@@ -417,7 +417,7 @@ end
 local function CreateOptions()
 	options = CreateWindow("FULLSCREEN_DIALOG")
 	options.rows = {}
-	options.nextRow = 40
+	options.nextRow = 62
 	options:SetWidth(ROW_WIDTH + 32)
 	options:SetPoint("CENTER")
 	options:SetMovable(true)
@@ -436,6 +436,9 @@ local function CreateOptions()
 	local title = options:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 16, -14)
 	title:SetText("VirtualGamepad")
+	local feedback = options:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	feedback:SetPoint("TOPLEFT", 16, -38)
+	feedback:SetText(TEXT.feedback .. "  farmer1992@gmail.com")
 	local close = CreateTextButton(options, "X", function() options:Hide() end)
 	close:SetSize(24, 24)
 	close:SetPoint("TOPRIGHT", -6, -6)

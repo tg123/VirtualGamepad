@@ -136,7 +136,7 @@ end)
 Test("any", "the texts fit into the options, in every language", function()
 	local label = VirtualGamepad.options:CreateFontString(nil, "ARTWORK")
 	local width = VirtualGamepad.options.rows[1]:GetWidth()
-	local room = { hintsHeader = width, resetSize = width, size = width - 45, transparency = width - 45, autoHide = width - 26 }
+	local room = { hintsHeader = width, resetSize = width, size = width - 45, transparency = width - 45, autoHide = width - 26, feedback = width }
 	for _, window in ipairs(ns.WINDOWS) do
 		room[window.key] = width - 26 -- the box
 	end
@@ -144,7 +144,7 @@ Test("any", "the texts fit into the options, in every language", function()
 	for locale, texts in pairs(ns.LOCALES) do
 		for key, available in pairs(room) do
 			label:SetFontObject(key == "hintsHeader" and "GameFontNormal" or "GameFontHighlight")
-			label:SetText(texts[key])
+			label:SetText(texts[key] .. (key == "feedback" and "  farmer1992@gmail.com" or ""))
 			if label:GetStringWidth() > available then
 				table.insert(tooLong, ("%s %s: %d of %d"):format(locale, key, label:GetStringWidth(), available))
 			end
