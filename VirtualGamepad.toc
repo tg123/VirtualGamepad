@@ -1,0 +1,11 @@
+## Interface: 16002, 16001
+## Title: VirtualGamepad
+## Notes: A virtual gamepad for your mouse. Click A, B, the D-pad and all other keys without waking up your gamepad, even in combat. Collapse it when you do not need it.
+## Notes-zhCN: 给鼠标用的虚拟手柄。A、B、十字键等所有按键都能用鼠标点，无需唤醒手柄，战斗中也能用。不用时可以收起。
+## Author: Boshi Lian(farmer1992@gmail.com)
+## Version: 1.0.0
+## SavedVariables: VirtualGamepadDB
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+
+VirtualGamepad.lua
+Hints.lua
