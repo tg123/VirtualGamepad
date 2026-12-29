@@ -1,4 +1,5 @@
 ## Interface: 16002, 16001
+## X-Curse-Project-ID: 1915416
 ## Title: VirtualGamepad
 ## Notes: A virtual gamepad for your mouse. Click A, B, the D-pad and all other keys without waking up your gamepad, even in combat. Collapse it when you do not need it.
 ## Notes-deDE: Ein virtuelles Gamepad für die Maus. Klicke A, B, das Steuerkreuz und alle anderen Tasten an, ohne dein Gamepad aufzuwecken, auch im Kampf. Klappe es ein, wenn du es nicht brauchst.
