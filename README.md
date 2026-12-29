@@ -1,7 +1,5 @@
 # VirtualGamepad
 
-[中文介绍](README-zhCN.md)
-
 A virtual gamepad for your mouse, for World of Warcraft clients with the gamepad UI, such as
 WoW Forever.
 
