@@ -99,7 +99,7 @@ for _, f in ipairs({ "InputButtonBinding", "InputActionBinding", "InputFunctionB
 load(G .. "InputHandlers/InputButtonUtility.lua")
 
 -- real SecureTemplates, with unknown globals stubbed while it loads and runs
-local missing = setmetatable(_G, { __index = function(_, k) if type(k) == "string" and k:match("^[%u]_?%w") and k ~= "GamepadRadial" and k ~= "VirtualGamepad" and k ~= "VirtualGamepadDB" then local s = setmetatable({}, { __index = function() return noop end, __call = noop }) return s end end })
+setmetatable(_G, { __index = function(_, k) if type(k) == "string" and k:match("^[%u]_?%w") and k ~= "GamepadRadial" and k ~= "VirtualGamepad" and k ~= "VirtualGamepadDB" then local s = setmetatable({}, { __index = function() return noop end, __call = noop }) return s end end })
 securecallfunction = function(f, ...) return f(...) end
 forceinsecure = noop
 GetCVarBool = function() return false end
@@ -132,7 +132,6 @@ GetScaledCenter = function() return 1, 1 end
 issecure, issecurevalue = function() return true end, function() return true end
 table.create = function() return {} end
 C_RestrictedActions = { IsAddOnRestrictionActive = function() return combat end }
-local realIsSecure = issecure
 local helper = assert(loadfile(ROOT .. "Blizzard_GamepadSmartNavigation/SecureHelper.lua"))()
 import = function() return helper end
 EventRegistry.TriggerEvent = function(self, e, ...) for o, f in pairs(CopyTable(self.cbs[e] or {})) do f(o, ...) end end
@@ -312,7 +311,7 @@ transparencyRow.slider.scripts.OnValueChanged(transparencyRow.slider, 40, true) 
 
 -- hiding automatically
 local function combatStarts() pad.scripts.OnEvent(pad, "PLAYER_REGEN_DISABLED") startCombat() end
-local function ticks() for i = 1, 6 do tick() end end
+local function ticks() for _ = 1, 6 do tick() end end
 fcm:FrameHidden(quest) bindings[A], bindings[B], bindings[X], bindings[GAMEPAD_FACE_TOP] = "JUMP", "", "", "" for key in pairs(b) do if key ~= A then bindings[key] = "TOGGLEAUTORUN" end end
 ticks() assert(body:IsShown())
 autoRow.scripts.OnClick() ticks() assert(not body:IsShown() and pad:IsShown() and pad.w == toggle.w) print("ok  automatic: collapsed while no key can be clicked")
