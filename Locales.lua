@@ -265,4 +265,5 @@ LOCALES.zhTW = {
 	menu = "遊戲選單",
 }
 
+ns.LOCALES = LOCALES -- for the tests
 ns.L = setmetatable(LOCALES[GetLocale()] or {}, { __index = LOCALES.enUS })

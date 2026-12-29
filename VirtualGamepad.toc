@@ -20,3 +20,7 @@
 Locales.lua
 VirtualGamepad.lua
 Hints.lua
+
+#@debug@
+tests\ingame.lua
+#@end-debug@

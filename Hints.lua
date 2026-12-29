@@ -85,6 +85,8 @@ local function ForEachHint(func)
 	end
 end
 
+ns.WINDOWS, ns.IsChosen, ns.ForEachHint = WINDOWS, IsChosen, ForEachHint -- for the tests
+
 local function FindHintUnderMouse()
 	return ForEachHint(function(frame)
 		return frame:IsMouseOver(PADDING_Y, -PADDING_Y, -PADDING_X, PADDING_X) and frame

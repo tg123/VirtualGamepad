@@ -48,6 +48,11 @@ lua5.1 tests/test.lua VirtualGamepad.lua wow-ui-source
 luacheck .
 ```
 
+Some things only the game can check, such as protected buttons, taint and the size of the texts. Link
+a git checkout into `Interface\AddOns` and type `/vgptest`. Do it once with a window with hints open,
+and once in combat: tests that do not apply are skipped. The released package does not have this
+command.
+
 `node tools/draw.js` draws the textures in `Media`.
 
 Pull requests run the test and `luacheck`, and build a package without publishing it. `v*` tags

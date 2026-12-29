@@ -107,6 +107,7 @@ local function GetKeyState(key)
 end
 
 ns.InCombat, ns.GetKeyState = InCombat, GetKeyState
+ns.GROW_WHILE_PRESSED = GROW_WHILE_PRESSED -- for the tests
 
 local function PreClick(self, _, down)
 	local usable, onDown, onUp = GetKeyState(self.key)
