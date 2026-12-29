@@ -53,7 +53,5 @@ a git checkout into `Interface\AddOns` and type `/vgptest`. Do it once with a wi
 and once in combat: tests that do not apply are skipped. The released package does not have this
 command.
 
-`node tools/draw.js` draws the textures in `Media`.
-
 Pull requests run the test and `luacheck`, and build a package without publishing it. `v*` tags
 publish to CurseForge.

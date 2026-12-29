@@ -25,7 +25,7 @@ local DEFAULT_TRANSPARENCY, MAX_TRANSPARENCY = 25, 80 -- in percent
 local ROW_WIDTH = 260 -- in the options
 local ICON_NORMAL, ICON_HOVER, ICON_PRESSED = 1, 2, 3 -- InputIconTextureState, which is local to Blizzard's file
 
--- The positions match the drawing, see tools\draw.js. An arrow is for the D-pad, turned by this angle.
+-- The positions match the drawing in Media\Gamepad.tga. An arrow is for the D-pad, turned by this angle.
 -- Pushing the sticks is missing: that is not a key.
 local LAYOUT = {
 	{ key = GAMEPAD_TRIGGER_LEFT, x = -110, y = 106, width = 60, height = 26, icon = 24 },
