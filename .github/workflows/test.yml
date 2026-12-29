@@ -1,0 +1,38 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The test runs Blizzard's own gamepad code. Pinned to a commit of the
+      # forever branch (1.60.1), so that a game patch cannot break unrelated PRs.
+      - name: Get Blizzard's UI source
+        uses: actions/checkout@v7
+        with:
+          repository: Gethe/wow-ui-source
+          ref: 2b3f09328bec9bc7ccc08aa3a15090d0307d86ac
+          path: wow-ui-source
+          sparse-checkout: |
+            Interface/AddOns/Blizzard_FrameXML
+            Interface/AddOns/Blizzard_GamepadSharedUtility
+            Interface/AddOns/Blizzard_GamepadSmartNavigation
+            Interface/AddOns/Blizzard_SharedXML
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+
+      - name: Run tests
+        run: lua5.1 tests/test.lua VirtualGamepad.lua wow-ui-source

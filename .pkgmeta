@@ -1,0 +1,5 @@
+package-as: VirtualGamepad
+enable-nolib-creation: false
+ignore:
+  - README.md
+  - tests

@@ -1,0 +1,26 @@
+## Interface: 16002, 16001
+## X-Curse-Project-ID: 1915416
+## Title: VirtualGamepad
+## Notes: A virtual gamepad for your mouse. Click A, B, the D-pad and all other keys without waking up your gamepad. Feedback: farmer1992@gmail.com
+## Notes-deDE: Ein virtuelles Gamepad für die Maus. Klicke A, B, das Steuerkreuz und alle anderen Tasten an, ohne dein Gamepad aufzuwecken. Feedback: farmer1992@gmail.com
+## Notes-esES: Un mando virtual para el ratón. Haz clic en A, B, la cruceta y todos los demás botones sin despertar el mando. Comentarios: farmer1992@gmail.com
+## Notes-esMX: Un control virtual para el mouse. Haz clic en A, B, la cruceta y todos los demás botones sin despertar el control. Comentarios: farmer1992@gmail.com
+## Notes-frFR: Une manette virtuelle pour la souris. Cliquez sur A, B, la croix directionnelle et tous les autres boutons sans réveiller votre manette. Commentaires : farmer1992@gmail.com
+## Notes-itIT: Un controller virtuale per il mouse. Fai clic su A, B, la croce direzionale e tutti gli altri pulsanti senza riattivare il controller. Feedback: farmer1992@gmail.com
+## Notes-koKR: 마우스용 가상 게임패드입니다. 게임패드를 깨우지 않고도 A, B, 방향 패드와 다른 모든 버튼을 클릭할 수 있습니다. 피드백: farmer1992@gmail.com
+## Notes-ptBR: Um controle virtual para o mouse. Clique em A, B, no direcional e em todos os outros botões sem acordar o controle. Feedback: farmer1992@gmail.com
+## Notes-ruRU: Виртуальный геймпад для мыши. Нажимайте A, B, крестовину и все остальные кнопки, не пробуждая геймпад. Обратная связь: farmer1992@gmail.com
+## Notes-zhCN: 给鼠标用的虚拟手柄。A、B、十字键等所有按键都能用鼠标点，无需唤醒手柄。反馈：farmer1992@gmail.com
+## Notes-zhTW: 給滑鼠用的虛擬手把。A、B、十字鍵等所有按鍵都能用滑鼠點，無需喚醒手把。意見回饋：farmer1992@gmail.com
+## Author: Boshi Lian(farmer1992@gmail.com)
+## Version: @project-version@
+## SavedVariables: VirtualGamepadDB
+## IconTexture: Interface\Icons\INV_Misc_Gear_01
+
+Locales.lua
+VirtualGamepad.lua
+Hints.lua
+
+#@debug@
+tests\ingame.lua
+#@end-debug@
