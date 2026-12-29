@@ -113,9 +113,10 @@ local function PreClick(self, _, down)
 	local usable, onDown, onUp = GetKeyState(self.key)
 	local allowed
 	if down then
+		-- In combat, a collapsed pad is only transparent, so its buttons still get clicks.
 		-- The mouse is elsewhere if the button is still large because it has missed a release.
-		allowed = usable and onDown and self.area:IsMouseOver()
-		self.pressed = allowed
+		self.pressed = usable and (isExpanded or not isAutomatic) and self.area:IsMouseOver()
+		allowed = self.pressed and onDown
 	else
 		allowed = usable and onUp and self.pressed
 		self.pressed = nil

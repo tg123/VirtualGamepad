@@ -155,6 +155,8 @@ nav:AddFunctionBinding(GAMEPAD_FACE_RIGHT, L("navclose"))
 nav:AddFunctionBinding(GAMEPAD_DPAD_TOP, L("up"), GAMEPAD_BUTTON_ANY_DOWN_OR_UP)
 nav:AddFunctionBinding(GAMEPAD_DPAD_LEFT, L("stepleft"))
 GamepadMode.ActivateBindingGroup(nav)
+local onRelease = GamepadMode.CreateBindingGroup("OnRelease")
+onRelease:AddFunctionBinding(GAMEPAD_FACE_RIGHT, L("release"), GAMEPAD_BUTTON_ANY_UP)
 
 -- a quest-like window, created before the addon loads
 local quest = CreateFrame("Frame", "QuestLike", UIParent)
@@ -274,6 +276,10 @@ for _, fight in ipairs({ false, true }) do
 	click(GAMEPAD_DPAD_TOP, false) expect(name .. "D-pad release", "up-") assert(b[GAMEPAD_DPAD_TOP].w < 100, "still covers the screen")
 	tap(GAMEPAD_DPAD_LEFT) expect(name .. "D-pad key without release", "stepleft+")
 	mouseOver = false tap(A) mouseOver = true expect(name .. "click elsewhere on an enlarged button does nothing", "")
+	GamepadMode.ActivateBindingGroup(onRelease)
+	click(B, true) expect(name .. "a key that only wants releases ignores the press", "")
+	click(B, false) expect(name .. "a key that only wants releases runs on release", "release-")
+	GamepadMode.DeactivateBindingGroup(onRelease)
 	tap(B) expect(name .. "B closes exactly once", "navclose+")
 	assert(not InputFunctionBindingButton_PAD2.disabled, "the real gamepad key stays blocked")
 	combat = false
@@ -332,6 +338,8 @@ openQuest() assert(body:IsShown() and body.alpha == 1) print("ok  automatic: exp
 fcm:FrameHidden(quest) bindings[A], bindings[B], bindings[X] = "", "", "" for key in pairs(b) do bindings[key] = "" end tick() assert(body:IsShown()) ticks() assert(not body:IsShown())
 combatStarts() tick() assert(body:IsShown() and body.alpha == 0) openQuest() assert(body.alpha == 1) tap(A) expect("automatic: combat: appears and works", "choose+")
 clickToggle() tick() assert(body:IsShown() and body.alpha == 0) clickToggle() tick() assert(body.alpha == 1) print("ok  automatic: combat: by hand")
+click(GAMEPAD_DPAD_TOP, true) clickToggle() tick() click(GAMEPAD_DPAD_TOP, false) expect("automatic: combat: a release still arrives after collapsing", "up+ up-")
+tap(X) expect("automatic: combat: a collapsed pad ignores presses", "") clickToggle() tick() tap(X) expect("automatic: combat: an expanded pad works again", "down tap")
 combat = false fcm:FrameHidden(quest) VirtualGamepadDB.collapsed = nil autoRow.scripts.OnClick() ticks() assert(body:IsShown() and body.alpha == 1 and not VirtualGamepadDB.autoHide) print("ok  automatic: can be turned off")
 mouseOver = false menu.scripts.OnEvent(menu) mouseOver = true assert(not menu:IsShown()) print("ok  menu: a click elsewhere closes it")
 local covers = VirtualGamepad.covers
@@ -345,6 +353,13 @@ local place = covers[#covers].place
 -- measured in the game: left 12.16, bottom 348.8, right 123.3, top 375.68
 assert(#covers == before + 1 and place.left < 12.16 and place.right > 123.4 and math.abs(place.bottom - 348.8) < 0.01 and math.abs(place.top - 375.68) < 0.01)
 print("ok  hints: the quest dialog is covered in advance")
+-- as after a login: the saved places come first, then the scale changes, then the footer is created
+local function questPlaces() local found = {} for _, p in ipairs(VirtualGamepadDB.places) do if p.name == "QuestFrameFooter" then found[#found + 1] = math.floor(p.left) .. "," .. Round(p.bottom) end end table.sort(found) assert(#VirtualGamepadDB.places == #covers) return table.concat(found, " ") end
+local questFooter = QuestFrame.gamepadFooter
+table.insert(VirtualGamepadDB.places, { name = "QuestFrameFooter", left = 100, bottom = 560, right = 800, top = 612 })
+QuestFrame.gamepadFooter = nil setOption("quest", false) setOption("quest", true) tick() assert(questPlaces() == "10,349 100,560") print("ok  hints: a saved place stays until it can be calculated again")
+QuestFrame.gamepadFooter = questFooter tick() assert(questPlaces() == "100,560 16,545", questPlaces())
+UIParent.GetEffectiveScale = function() return 0.64 end tick() assert(questPlaces() == "10,349 100,560", questPlaces()) UIParent.GetEffectiveScale = nil print("ok  hints: a new UI scale moves the calculated places and keeps the learned ones")
 setOption("quest", false) tick() QuestFrame.gamepadFooter = nil setOption("quest", true)
 local function press(cover, d) cover.scripts.PreClick(cover, "LeftButton", d) cover.scripts.OnClick(cover, "LeftButton", d) cover.scripts.PostClick(cover, "LeftButton", d) end
 local function clickHint(cover, frame) mouseOver = frame press(cover, true) press(cover, false) mouseOver = true end
@@ -358,6 +373,7 @@ clickHint(cover, choose.promptFrame) expect("hints: A", "choose+")
 clickHint(cover, hold.promptFrame) expect("hints: X", "down tap")
 clickHint(cover, back.promptFrame) expect("hints: B", "navclose+")
 clickHint(cover, nil) expect("hints: a gap does nothing", "")
+GamepadMode.ActivateBindingGroup(onRelease) clickHint(cover, back.promptFrame) expect("hints: a key that only wants releases runs once", "release-") GamepadMode.DeactivateBindingGroup(onRelease)
 for i = 1, 4 do assert(not _G["InputFunctionBindingButton_PAD" .. (i == 4 and 1 or i)].disabled) end
 
 for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) do f.x = f.x and f.x + 900 or 1000 end
@@ -366,6 +382,7 @@ for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) d
 combat = true for _, c in ipairs(covers) do c:Show() end tick() chosen = false footer:Refresh() log = {}
 clickHint(cover, choose.promptFrame) expect("combat: hints: A in a place that was not the last one", "choose+")
 clickHint(covers[#covers], nil) expect("combat: hints: a cover without hints does nothing", "")
+VirtualGamepadDB.hints.quest = false clickHint(cover, hold.promptFrame) VirtualGamepadDB.hints.quest = true expect("combat: hints: a cover does nothing for a window that is turned off", "")
 combat = false fcm:FrameHidden(quest) tick() assert(not cover:IsShown()) print("ok  hints: not covered without a window")
 assert(#VirtualGamepadDB.places == #covers)
 

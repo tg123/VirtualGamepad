@@ -105,9 +105,6 @@ end)
 Test("any", "visible hints are covered", function()
 	local count = 0
 	ns.ForEachHint(function(frame, key, footer)
-		if not ns.IsChosen(footer.debugName) then
-			return
-		end
 		count = count + 1
 		local scale = frame:GetEffectiveScale()
 		local x, y = frame:GetCenter()

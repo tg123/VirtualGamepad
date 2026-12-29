@@ -49,6 +49,7 @@ local covers = {} -- the most recently used one is the last
 local spareCovers = {}
 local lastPlaces = {}
 local calculated = {} -- the footers whose place has been covered in advance
+local layout -- the scale and size of the UI for which they were calculated
 local optionsChanged = false
 local hasStateDrivers
 local glow
@@ -68,10 +69,10 @@ local function IsChosen(footerName)
 	return false
 end
 
--- Calls func(frame, key, footer) for each visible hint, until it returns something.
+-- Calls func(frame, key, footer) for each visible hint of the chosen windows, until it returns something.
 local function ForEachHint(func)
 	for footer in pairs(footers) do
-		if footer.isShown then
+		if footer.isShown and IsChosen(footer.debugName) then
 			for _, binding in ipairs(footer.promptedBindings) do
 				local frame, key = binding.promptFrame, binding.keys[1]
 				if frame and #binding.keys == 1 and tContains(KEYS, key) and frame:IsVisible() and frame:GetLeft() then
@@ -85,7 +86,7 @@ local function ForEachHint(func)
 	end
 end
 
-ns.WINDOWS, ns.IsChosen, ns.ForEachHint = WINDOWS, IsChosen, ForEachHint -- for the tests
+ns.WINDOWS, ns.ForEachHint = WINDOWS, ForEachHint -- for the tests
 
 local function FindHintUnderMouse()
 	return ForEachHint(function(frame)
@@ -110,8 +111,8 @@ local function PreClick(self, _, down)
 		if key then
 			usable, onDown = ns.GetKeyState(key)
 		end
-		allowedKey = usable and onDown and key
-		self.pressedKey = allowedKey
+		self.pressedKey = usable and key
+		allowedKey = onDown and self.pressedKey
 	elseif self.pressedKey then
 		local usable, _, onUp = ns.GetKeyState(self.pressedKey)
 		allowedKey = usable and onUp and self.pressedKey
@@ -168,15 +169,16 @@ local function Overlaps(a, b)
 end
 
 -- Returns the index of the cover to use for a place, and whether the cover has to change.
+-- A calculated place always replaces the previous one of its footer, and never a learned one.
 local function FindCover(place)
 	for i = #covers, 1, -1 do
-		if Contains(covers[i].place, place) then
+		if not place.fixed and Contains(covers[i].place, place) then
 			return i, false
 		end
 	end
 	for i = #covers, 1, -1 do
 		local old = covers[i].place
-		if old.name == place.name and Overlaps(old, place) then
+		if old.name == place.name and old.fixed == place.fixed and (place.fixed or Overlaps(old, place)) then
 			if math.abs(old.left - place.left) < 1 and math.abs(old.bottom - place.bottom) < 1 then
 				-- The same window with other hints. Keep the space for the longer ones.
 				place.right, place.top = math.max(old.right, place.right), math.max(old.top, place.top)
@@ -236,6 +238,7 @@ local function CalculatePlace(window, footer)
 	local pixels = UIParent:GetEffectiveScale()
 	return {
 		name = footer.debugName,
+		fixed = true,
 		left = left * pixels,
 		right = (left + window:GetWidth() * scale) * pixels, -- the hints depend on what the window shows
 		top = (top + PADDING_Y * scale) * pixels,
@@ -244,6 +247,12 @@ local function CalculatePlace(window, footer)
 end
 
 local function CoverFixedPlaces()
+	-- The scale also changes shortly after loading. Until a footer exists, its saved place stays.
+	local newLayout = table.concat({ UIParent:GetEffectiveScale(), UIParent:GetWidth(), UIParent:GetHeight() }, " ")
+	if layout ~= newLayout then
+		layout = newLayout
+		wipe(calculated)
+	end
 	for _, info in ipairs(WINDOWS) do
 		for _, fixed in ipairs(VirtualGamepadDB.hints[info.key] and info.fixed or {}) do
 			local window, owner = _G[fixed[1]], _G[fixed[2]]
@@ -277,13 +286,10 @@ local function ResetCovers()
 	end
 end
 
--- Returns the area of the visible hints of each footer in pixels, for the chosen windows.
+-- Returns the area of the visible hints of each footer in pixels.
 local function FindPlaces()
 	local places = {}
 	ForEachHint(function(frame, _, footer)
-		if not IsChosen(footer.debugName) then
-			return
-		end
 		local place = places[footer]
 		if not place then
 			place = { name = footer.debugName, left = math.huge, bottom = math.huge, right = 0, top = 0 }
