@@ -53,9 +53,11 @@ local TEXT = ns.L
 
 -- A button gets no release if the mouse has left it, and the D-pad would move on forever. So it
 -- covers the screen while it is pressed. Only a secure snippet can do this in combat.
+-- At scale 1, a screen is 768 units high at any resolution, so three 16:9 monitors are 4096 wide. Half
+-- the size must reach that far, also with the smallest pad and a low UI scale.
 local GROW_WHILE_PRESSED = [[
-	self:SetWidth(down and 20000 or self:GetAttribute("restwidth"))
-	self:SetHeight(down and 20000 or self:GetAttribute("restheight"))
+	self:SetWidth(down and 60000 or self:GetAttribute("restwidth"))
+	self:SetHeight(down and 60000 or self:GetAttribute("restheight"))
 ]]
 
 -- The pad shrinks around its middle, so that the collapsed pad fits everywhere on the screen.

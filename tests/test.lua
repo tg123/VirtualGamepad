@@ -383,6 +383,11 @@ clickHint(cover, back.promptFrame) expect("hints: B", "navclose+")
 clickHint(cover, nil) expect("hints: a gap does nothing", "")
 GamepadMode.ActivateBindingGroup(onRelease) clickHint(cover, back.promptFrame) expect("hints: a key that only wants releases runs once", "release-") GamepadMode.DeactivateBindingGroup(onRelease)
 for i = 1, 4 do assert(not _G["InputFunctionBindingButton_PAD" .. (i == 4 and 1 or i)].disabled) end
+-- the click opens a window that is the first one to use Y, so the button for Y is created in the middle of the macro
+local Y, opener, opened = GAMEPAD_FACE_TOP, GamepadMode.CreateBindingGroup("Opener"), GamepadMode.CreateBindingGroup("Opened")
+opened:AddFunctionBinding(Y, L("opened")) opener:AddFunctionBinding(A, function(d) L("open")(d) GamepadMode.ActivateBindingGroup(opened) end)
+assert(not rawget(_G, "InputFunctionBindingButton_" .. Y)) GamepadMode.ActivateBindingGroup(opener) clickHint(cover, choose.promptFrame) expect("hints: a key that is bound for the first time by the click is not clicked too", "open+")
+assert(not rawget(_G, "InputFunctionBindingButton_" .. Y).disabled) tap(Y) expect("hints: the new key works after that", "opened+") GamepadMode.DeactivateBindingGroup(opened) GamepadMode.DeactivateBindingGroup(opener)
 
 for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) do f.x = f.x and f.x + 900 or 1000 end
 local count = #covers tick() tick() assert(#covers == count + 1 and not cover:IsShown() and covers[#covers]:IsShown()) print("ok  hints: a second place gets its own cover")

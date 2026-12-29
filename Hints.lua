@@ -54,10 +54,10 @@ local optionsChanged = false
 local hasStateDrivers
 local glow
 
--- See GROW_WHILE_PRESSED in VirtualGamepad.lua.
+-- See GROW_WHILE_PRESSED in VirtualGamepad.lua. The size of the pad does not matter here.
 local GROW_WHILE_PRESSED = [[
-	self:SetWidth(down and 10000 or self:GetAttribute("coverwidth"))
-	self:SetHeight(down and 10000 or self:GetAttribute("coverheight"))
+	self:SetWidth(down and 30000 or self:GetAttribute("coverwidth"))
+	self:SetHeight(down and 30000 or self:GetAttribute("coverheight"))
 ]]
 
 local function IsChosen(footerName)
@@ -94,7 +94,10 @@ local function FindHintUnderMouse()
 	end)
 end
 
+local allowedNow -- the key that the current click may use, false for none, nil between clicks
+
 local function EnableHiddenButtons(onlyKey)
+	allowedNow = onlyKey
 	for _, key in ipairs(KEYS) do
 		local hidden = _G["InputFunctionBindingButton_" .. key]
 		if hidden then
@@ -102,6 +105,14 @@ local function EnableHiddenButtons(onlyKey)
 		end
 	end
 end
+
+-- A hidden button is created when its key is first bound. If the click itself causes that, by opening
+-- a window, the rest of the macro would click the new button.
+hooksecurefunc(GamepadSharedUtility, "CreateDownClickButton", function()
+	if allowedNow ~= nil then
+		EnableHiddenButtons(allowedNow)
+	end
+end)
 
 local function PreClick(self, _, down)
 	local allowedKey = false

@@ -18,8 +18,9 @@ jobs:
         with:
           fetch-depth: 0 # the packager derives the version from tags
 
+      # Pinned because the upload step gets CF_API_KEY. A new game flavor needs a newer pin; patch versions come from CurseForge.
       - name: Create Package
-        uses: BigWigsMods/packager@master
+        uses: BigWigsMods/packager@e45e037683fa92761a836be9f35833248e813c16 # master, 2026-12-18
         with:
           args: -S -d # no upload until the package is checked
 
@@ -65,7 +66,7 @@ jobs:
       # the same commit.
       - name: Upload Package
         if: github.event_name == 'push'
-        uses: BigWigsMods/packager@master
+        uses: BigWigsMods/packager@e45e037683fa92761a836be9f35833248e813c16 # master, 2026-12-18
         with:
           args: -S
         env:

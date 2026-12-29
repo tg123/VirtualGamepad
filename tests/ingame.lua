@@ -49,6 +49,7 @@ Test("any", "the gamepad UI is not tainted", function()
 		{ "FrameControlsManager", GamepadMode.FrameControlsManager, { "isUIFocused", "focusedFrame", "shownFrames" } },
 		{ "InputBindingManager", GamepadSharedUtility.InputBindingManager, { "activeBindings", "bindingSetStack" } },
 		{ "activeBindings", bindings, {} },
+		{ "GamepadSharedUtility", GamepadSharedUtility, { "CreateDownClickButton" } }, -- Hints.lua hooks it
 	}
 	for key in pairs(bindings) do
 		table.insert(fields[4][3], key)
@@ -184,11 +185,12 @@ Test("peace", "the snippet of the middle button collapses and expands", function
 end)
 
 Test("peace", "the snippet of the keys covers the screen while pressed", function()
+	local screenWidth = UIParent:GetWidth() * UIParent:GetEffectiveScale()
 	for _, button in ipairs(VirtualGamepad.buttons) do
 		SecureHandlerExecute(button, "local down = true " .. ns.GROW_WHILE_PRESSED)
-		local pressed = button:GetWidth()
+		local reach = button:GetWidth() / 2 * button:GetEffectiveScale()
 		SecureHandlerExecute(button, "local down = false " .. ns.GROW_WHILE_PRESSED)
-		Check(pressed > 10000, button.key .. " did not grow")
+		Check(reach > screenWidth, button.key .. " does not reach from one edge of the screen to the other")
 		Check(math.abs(button:GetWidth() - button:GetAttribute("restwidth")) < 1, button.key .. " did not shrink")
 	end
 end)
