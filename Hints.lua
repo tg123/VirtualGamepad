@@ -169,24 +169,42 @@ local function Overlaps(a, b)
 end
 
 -- Returns the index of the cover to use for a place, and whether the cover has to change.
--- A calculated place always replaces the previous one of its footer, and never a learned one.
+-- Windows do not share covers, because turning one off removes its covers. A calculated place always
+-- replaces the previous one of its footer. A learned one only replaces those that it includes.
 local function FindCover(place)
 	for i = #covers, 1, -1 do
-		if not place.fixed and Contains(covers[i].place, place) then
+		local old = covers[i].place
+		if not place.fixed and old.name == place.name and Contains(old, place) then
 			return i, false
 		end
 	end
 	for i = #covers, 1, -1 do
 		local old = covers[i].place
-		if old.name == place.name and old.fixed == place.fixed and (place.fixed or Overlaps(old, place)) then
+		if old.name == place.name and old.fixed == place.fixed then
 			if math.abs(old.left - place.left) < 1 and math.abs(old.bottom - place.bottom) < 1 then
 				-- The same window with other hints. Keep the space for the longer ones.
 				place.right, place.top = math.max(old.right, place.right), math.max(old.top, place.top)
 			end
-			return i, true
+			if place.fixed or Contains(place, old) then
+				return i, true
+			end
 		end
 	end
-	return #covers >= MAX_COVERS and 1 or nil, true
+	if #covers < MAX_COVERS then
+		return nil, true
+	end
+	-- Give up a learned place: one that this window has almost left, or else the oldest.
+	local oldest
+	for i = #covers, 1, -1 do
+		local old = covers[i].place
+		if not old.fixed then
+			oldest = i
+			if old.name == place.name and Overlaps(old, place) then
+				break
+			end
+		end
+	end
+	return oldest, true
 end
 
 local function ResizeCover(cover)

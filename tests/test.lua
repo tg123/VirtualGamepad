@@ -360,6 +360,14 @@ table.insert(VirtualGamepadDB.places, { name = "QuestFrameFooter", left = 100, b
 QuestFrame.gamepadFooter = nil setOption("quest", false) setOption("quest", true) tick() assert(questPlaces() == "10,349 100,560") print("ok  hints: a saved place stays until it can be calculated again")
 QuestFrame.gamepadFooter = questFooter tick() assert(questPlaces() == "100,560 16,545", questPlaces())
 UIParent.GetEffectiveScale = function() return 0.64 end tick() assert(questPlaces() == "10,349 100,560", questPlaces()) UIParent.GetEffectiveScale = nil print("ok  hints: a new UI scale moves the calculated places and keeps the learned ones")
+local function savePlace(name, left, right) table.insert(VirtualGamepadDB.places, { name = name, left = left, bottom = 10, right = right, top = 50 }) end
+savePlace("InboxFooter", 0, 900) savePlace("GossipFrameFooter", 10, 90) setOption("mail", true) tick() setOption("mail", false) tick()
+assert(findCover("GossipFrameFooter") and not findCover("InboxFooter")) print("ok  hints: a place inside that of another window stays when that one is turned off")
+-- more places than covers, while the calculated one is among the oldest, and the last place overlaps another one
+QuestFrame.gamepadFooter = nil for i = 1, 30 do savePlace("GossipFrameFooter", i * 100, i * 100 + 50) end savePlace("GossipFrameFooter", 1520, 1570)
+setOption("quest", false) setOption("quest", true) tick() assert(#covers == 30 and questPlaces() == "16,545", questPlaces()) print("ok  hints: a calculated place is not given up for learned ones")
+local lefts = {} for _, c in ipairs(covers) do lefts[c.place.left] = true end assert(lefts[1520] and not lefts[1500] and lefts[200] and not lefts[100]) print("ok  hints: a shifted place is given up before the oldest one")
+setOption("gossip", false) tick() setOption("gossip", true)
 setOption("quest", false) tick() QuestFrame.gamepadFooter = nil setOption("quest", true)
 local function press(cover, d) cover.scripts.PreClick(cover, "LeftButton", d) cover.scripts.OnClick(cover, "LeftButton", d) cover.scripts.PostClick(cover, "LeftButton", d) end
 local function clickHint(cover, frame) mouseOver = frame press(cover, true) press(cover, false) mouseOver = true end
@@ -378,7 +386,9 @@ for i = 1, 4 do assert(not _G["InputFunctionBindingButton_PAD" .. (i == 4 and 1 
 
 for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) do f.x = f.x and f.x + 900 or 1000 end
 local count = #covers tick() tick() assert(#covers == count + 1 and not cover:IsShown() and covers[#covers]:IsShown()) print("ok  hints: a second place gets its own cover")
-for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) do f.x = f.x - 900 end
+for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) do f.x = f.x - 870 end
+local left = cover.place.left for _ = 1, 4 do tick() end assert(#covers == count + 2 and cover.place.left == left and covers[#covers].place.left == left + 30 and #VirtualGamepadDB.places == #covers) print("ok  hints: a slightly shifted place gets its own cover, once")
+for _, f in ipairs({ choose.promptFrame, hold.promptFrame, back.promptFrame }) do f.x = f.x - 30 end
 combat = true for _, c in ipairs(covers) do c:Show() end tick() chosen = false footer:Refresh() log = {}
 clickHint(cover, choose.promptFrame) expect("combat: hints: A in a place that was not the last one", "choose+")
 clickHint(covers[#covers], nil) expect("combat: hints: a cover without hints does nothing", "")
