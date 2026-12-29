@@ -49,39 +49,8 @@ local LAYOUT = {
 	{ key = GAMEPAD_FACE_BOTTOM, x = 118, y = -19, width = 32, height = 32, icon = 28 },
 }
 
-local TEXT = {
-	tooltip = "Click: collapse or expand\nRight-click: menu\nDrag: move (not in combat)\nMouse wheel: change the size (not in combat)",
-	size = "Size",
-	resetSize = "Reset size",
-	transparency = "Transparency",
-	autoHide = "Hide automatically",
-	autoHideTooltip = "Collapse the gamepad while none of its keys can be clicked, and expand it when a window opens. In combat, the invisible keys still block clicks.",
-	options = "Options",
-	gamepadOnly = "This only works while the game shows its gamepad UI.",
-}
-if GetLocale() == "zhCN" then
-	TEXT = {
-		tooltip = "点击：收起或展开\n右键：菜单\n拖动：移动（战斗中不行）\n滚轮：调整大小（战斗中不行）",
-		size = "大小",
-		resetSize = "恢复默认大小",
-		transparency = "透明度",
-		autoHide = "自动隐藏",
-		autoHideTooltip = "没有按键可以点时收起手柄，打开窗口时展开。战斗中，看不见的按键仍然会挡住点击。",
-		options = "选项",
-		gamepadOnly = "只有游戏处于手柄界面时才能使用。",
-	}
-elseif GetLocale() == "zhTW" then
-	TEXT = {
-		tooltip = "點擊：收起或展開\n右鍵：選單\n拖動：移動（戰鬥中不行）\n滾輪：調整大小（戰鬥中不行）",
-		size = "大小",
-		resetSize = "恢復預設大小",
-		transparency = "透明度",
-		autoHide = "自動隱藏",
-		autoHideTooltip = "沒有按鍵可以點時收起手把，打開視窗時展開。戰鬥中，看不見的按鍵仍然會擋住點擊。",
-		options = "選項",
-		gamepadOnly = "只有遊戲處於手把介面時才能使用。",
-	}
-end
+local TEXT = ns.L
+
 -- A button gets no release if the mouse has left it, and the D-pad would move on forever. So it
 -- covers the screen while it is pressed. Only a secure snippet can do this in combat.
 local GROW_WHILE_PRESSED = [[

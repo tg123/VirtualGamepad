@@ -203,7 +203,19 @@ function F:GetTop() return 223 end
 function F:SetWidth(w) self.w = w end
 function F:SetHeight(h) self.h = h end
 function F:SetSize(w, h) self.w, self.h = w, h end
-local ns = {}
+local function loadLocale(locale) function GetLocale() return locale end local result = {} assert(loadfile((ADDON:gsub("VirtualGamepad%.lua$", "Locales.lua"))))("VirtualGamepad", result) return result end
+local english = loadLocale("enUS").L
+for _, locale in ipairs({ "deDE", "esES", "esMX", "frFR", "itIT", "koKR", "ptBR", "ruRU", "zhCN", "zhTW" }) do
+	local texts = loadLocale(locale).L
+	for key in pairs(english) do assert(rawget(texts, key), locale .. " has no " .. key) end
+	for key in pairs(texts) do assert(rawget(english, key), locale .. " has an unknown " .. key) end
+end
+print("ok  every text is translated")
+assert(loadLocale("xxXX").L.size == english.size) print("ok  English for an unknown language")
+local ns = loadLocale("enUS")
+for _, file in ipairs({ "VirtualGamepad.lua", "Hints.lua" }) do
+	for line in io.lines((ADDON:gsub("VirtualGamepad%.lua$", file))) do for key in (line:gsub("{ key = \"(%w+)\"", "TEXT.%1")):gmatch("TEXT%.(%w+)") do assert(english[key], "no text for " .. key) end end
+end
 assert(loadfile(ADDON))("VirtualGamepad", ns)
 SlashCmdList = {}
 -- the real size of the quest window, and the screen of a player

@@ -1,11 +1,21 @@
 ## Interface: 16002, 16001
 ## Title: VirtualGamepad
 ## Notes: A virtual gamepad for your mouse. Click A, B, the D-pad and all other keys without waking up your gamepad, even in combat. Collapse it when you do not need it.
+## Notes-deDE: Ein virtuelles Gamepad für die Maus. Klicke A, B, das Steuerkreuz und alle anderen Tasten an, ohne dein Gamepad aufzuwecken, auch im Kampf. Klappe es ein, wenn du es nicht brauchst.
+## Notes-esES: Un mando virtual para el ratón. Haz clic en A, B, la cruceta y todos los demás botones sin despertar el mando, incluso en combate. Contráelo cuando no lo necesites.
+## Notes-esMX: Un control virtual para el mouse. Haz clic en A, B, la cruceta y todos los demás botones sin despertar el control, incluso en combate. Contráelo cuando no lo necesites.
+## Notes-frFR: Une manette virtuelle pour la souris. Cliquez sur A, B, la croix directionnelle et tous les autres boutons sans réveiller votre manette, même en combat. Réduisez-la quand vous n’en avez pas besoin.
+## Notes-itIT: Un controller virtuale per il mouse. Fai clic su A, B, la croce direzionale e tutti gli altri pulsanti senza riattivare il controller, anche in combattimento. Riducilo quando non ti serve.
+## Notes-koKR: 마우스용 가상 게임패드입니다. 게임패드를 깨우지 않고도 A, B, 방향 패드와 다른 모든 버튼을 클릭할 수 있으며, 전투 중에도 작동합니다. 필요 없을 때는 접어 두세요.
+## Notes-ptBR: Um controle virtual para o mouse. Clique em A, B, no direcional e em todos os outros botões sem acordar o controle, mesmo em combate. Recolha-o quando não precisar dele.
+## Notes-ruRU: Виртуальный геймпад для мыши. Нажимайте A, B, крестовину и все остальные кнопки, не пробуждая геймпад, даже в бою. Сверните его, когда он не нужен.
 ## Notes-zhCN: 给鼠标用的虚拟手柄。A、B、十字键等所有按键都能用鼠标点，无需唤醒手柄，战斗中也能用。不用时可以收起。
+## Notes-zhTW: 給滑鼠用的虛擬手把。A、B、十字鍵等所有按鍵都能用滑鼠點，無需喚醒手把，戰鬥中也能用。不用時可以收起。
 ## Author: Boshi Lian(farmer1992@gmail.com)
 ## Version: @project-version@
 ## SavedVariables: VirtualGamepadDB
 ## IconTexture: Interface\Icons\INV_Misc_Gear_01
 
+Locales.lua
 VirtualGamepad.lua
 Hints.lua

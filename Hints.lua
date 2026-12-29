@@ -42,33 +42,7 @@ local WINDOWS = {
 	{ key = "menu", footers = { "GameMenuFooter" } },
 }
 
-local TEXT = {
-	header = "Clickable A, B, X and Y hints",
-	tooltip = "Click the hints below this window with the mouse. In combat, the place of the hints blocks clicks even while the window is closed.",
-	learned = "Open the window once out of combat before you use this in combat.",
-	bags = "Bags", quest = "Quest dialog", gossip = "NPC dialog", questLog = "Map and quest log", mail = "Mail",
-	merchant = "Merchant", character = "Character", spells = "Spells and talents", professions = "Professions",
-	trainer = "Trainer", menu = "Game menu",
-}
-if GetLocale() == "zhCN" then
-	TEXT = {
-		header = "可以点击的 A、B、X、Y 提示",
-		tooltip = "用鼠标直接点击这个窗口底部的按键提示。战斗中即使窗口没打开，提示所在的位置也会挡住点击。",
-		learned = "要在战斗中使用，请先在战斗外打开一次这个窗口。",
-		bags = "背包", quest = "任务对话", gossip = "NPC 对话", questLog = "地图和任务日志", mail = "邮箱",
-		merchant = "商人", character = "角色", spells = "法术和天赋", professions = "专业",
-		trainer = "训练师", menu = "游戏菜单",
-	}
-elseif GetLocale() == "zhTW" then
-	TEXT = {
-		header = "可以點擊的 A、B、X、Y 提示",
-		tooltip = "用滑鼠直接點擊這個視窗底部的按鍵提示。戰鬥中即使視窗沒打開，提示所在的位置也會擋住點擊。",
-		learned = "要在戰鬥中使用，請先在戰鬥外打開一次這個視窗。",
-		bags = "背包", quest = "任務對話", gossip = "NPC 對話", questLog = "地圖和任務日誌", mail = "郵箱",
-		merchant = "商人", character = "角色", spells = "法術和天賦", professions = "專業",
-		trainer = "訓練師", menu = "遊戲選單",
-	}
-end
+local TEXT = ns.L
 
 local footers = {} -- the bars that contain the hints
 local covers = {} -- the most recently used one is the last
@@ -382,9 +356,9 @@ local function UpdateGlow()
 end
 
 local function CreateOptions()
-	ns.AddHeader(TEXT.header)
+	ns.AddHeader(TEXT.hintsHeader)
 	for _, window in ipairs(WINDOWS) do
-		ns.AddCheckbox(TEXT[window.key], window.fixed and TEXT.tooltip or TEXT.tooltip .. "\n\n" .. TEXT.learned,
+		ns.AddCheckbox(TEXT[window.key], window.fixed and TEXT.hintsTooltip or TEXT.hintsTooltip .. "\n\n" .. TEXT.hintsLearned,
 			function() return VirtualGamepadDB.hints[window.key] end,
 			function(value)
 				VirtualGamepadDB.hints[window.key] = value
