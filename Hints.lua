@@ -5,6 +5,9 @@
 -- a chosen window can have hints stays covered, and blocks clicks. The places of some windows can be
 -- calculated. The others are remembered once they have been open out of combat.
 --
+-- The amount popup opens next to the item, so its place is a different one each time. It has a cover of
+-- its own, which follows it out of combat and is gone in combat.
+--
 -- A cover does not know which hints will be below it, so its macro clicks the hidden buttons of all
 -- four keys. Before that, PreClick disables all of them, except for the one of the hint under the
 -- mouse.
@@ -21,7 +24,7 @@ local PADDING_X, PADDING_Y = 7, 9 -- half the gap between hints
 local LEGEND_PADDING, HINT_HEIGHT = 10, 24 -- see InputLegendPromptGroup.lua
 
 -- footers: the names of the bars with the hints. fixed: where to find the bars whose place can be
--- calculated, as window, owner of the bar, and its key there.
+-- calculated, as window, owner of the bar, and its key there. anywhere: the window has no usual place.
 -- The loot window is missing: it opens at the mouse, so it is never where it was before.
 local WINDOWS = {
 	{ key = "bags", footers = { "ContainerFrameCombinedBagsFooter" } },
@@ -34,6 +37,7 @@ local WINDOWS = {
 		fixed = { { "MailFrame", "InboxFrame", "gamepadFooter" }, { "MailFrame", "SendMailFrame", "gamepadFooter" } } },
 	{ key = "merchant", footers = { "MerchantFrameFooter" },
 		fixed = { { "MerchantFrame", "MerchantFrame", "footer" } } },
+	{ key = "amount", footers = { "StackSplitFooter" }, anywhere = true },
 	{ key = "character", footers = { "CharacterLeftFooter", "CharacterRightFooter", "CharacterViewerFooter" },
 		fixed = { { "CharacterFrame", "CharacterFrame", "leftFooter" } } },
 	{ key = "spells", footers = { "SpellsFrameFooter", "ClassTalentsFrameFooter" } },
@@ -47,6 +51,7 @@ local TEXT = ns.L
 local footers = {} -- the bars that contain the hints
 local covers = {} -- the most recently used one is the last
 local spareCovers = {}
+local popupCover -- for the windows that can be anywhere. Not in the lists above, and never saved
 local lastPlaces = {}
 local calculated = {} -- the footers whose place has been covered in advance
 local layout -- the scale and size of the UI for which they were calculated
@@ -60,13 +65,17 @@ local GROW_WHILE_PRESSED = [[
 	self:SetHeight(down and 30000 or self:GetAttribute("coverheight"))
 ]]
 
-local function IsChosen(footerName)
+local function FindWindow(footerName)
 	for _, window in ipairs(WINDOWS) do
 		if tContains(window.footers, footerName) then
-			return VirtualGamepadDB.hints[window.key]
+			return window
 		end
 	end
-	return false
+end
+
+local function IsChosen(footerName)
+	local window = FindWindow(footerName)
+	return window and VirtualGamepadDB.hints[window.key]
 end
 
 -- Calls func(frame, key, footer) for each visible hint of the chosen windows, until it returns something.
@@ -86,7 +95,7 @@ local function ForEachHint(func)
 	end
 end
 
-ns.WINDOWS, ns.ForEachHint = WINDOWS, ForEachHint -- for the tests
+ns.WINDOWS, ns.FindWindow, ns.ForEachHint = WINDOWS, FindWindow, ForEachHint -- for the tests
 
 local function FindHintUnderMouse()
 	return ForEachHint(function(frame)
@@ -222,6 +231,17 @@ local function ResizeCover(cover)
 	cover:SetSize(cover:GetAttribute("coverwidth"), cover:GetAttribute("coverheight"))
 end
 
+local function MoveCover(cover, place)
+	cover.place = place
+	local scale = UIParent:GetEffectiveScale()
+	cover:SetScale(scale)
+	cover:SetAttribute("coverwidth", (place.right - place.left) / scale)
+	cover:SetAttribute("coverheight", (place.top - place.bottom) / scale)
+	ResizeCover(cover)
+	cover:ClearAllPoints()
+	cover:SetPoint("CENTER", nil, "BOTTOMLEFT", (place.left + place.right) / 2 / scale, (place.bottom + place.top) / 2 / scale)
+end
+
 local function CoverPlace(place)
 	local index, changed = FindCover(place)
 	local cover = index and table.remove(covers, index)
@@ -234,14 +254,7 @@ local function CoverPlace(place)
 		return cover
 	end
 
-	cover.place = place
-	local scale = UIParent:GetEffectiveScale()
-	cover:SetScale(scale)
-	cover:SetAttribute("coverwidth", (place.right - place.left) / scale)
-	cover:SetAttribute("coverheight", (place.top - place.bottom) / scale)
-	ResizeCover(cover)
-	cover:ClearAllPoints()
-	cover:SetPoint("CENTER", nil, "BOTTOMLEFT", (place.left + place.right) / 2 / scale, (place.bottom + place.top) / 2 / scale)
+	MoveCover(cover, place)
 
 	VirtualGamepadDB.places = {}
 	for i, other in ipairs(covers) do
@@ -346,6 +359,9 @@ local function UpdateStateDrivers()
 				cover:Hide()
 			end
 		end
+		if not isGamepadMode then
+			popupCover:Hide()
+		end
 	end
 	return isGamepadMode
 end
@@ -360,33 +376,48 @@ local function Update()
 		ResetCovers()
 	end
 	CoverFixedPlaces()
-	local used, places = {}, FindPlaces()
+	local used, places, popupPlace = {}, FindPlaces(), nil
 	for footer, place in pairs(places) do
 		-- Wait until the window is not moving anymore, or dragging it would leave a trail of covers.
 		local last = lastPlaces[footer]
 		if last and Contains(last, place) and Contains(place, last) then
-			used[CoverPlace(CopyTable(place))] = true
+			if FindWindow(place.name).anywhere then
+				popupPlace = place
+			else
+				used[CoverPlace(CopyTable(place))] = true
+			end
 		end
 	end
 	lastPlaces = places
+	if popupPlace then
+		MoveCover(popupCover, popupPlace)
+	end
+	popupCover:SetShown(popupPlace ~= nil)
 	for _, cover in ipairs(covers) do
 		ResizeCover(cover)
 		cover:SetShown(used[cover] or false)
 	end
 end
 
-local function UpdateGlow()
+local function IsMouseOnCover()
 	for _, cover in ipairs(covers) do
 		if cover:IsMouseMotionFocus() then
-			local frame, key = FindHintUnderMouse()
-			if frame and ns.GetKeyState(key) then
-				glow:SetScale(frame:GetEffectiveScale())
-				glow:ClearAllPoints()
-				glow:SetPoint("TOPLEFT", frame, -PADDING_X, PADDING_Y - 3)
-				glow:SetPoint("BOTTOMRIGHT", frame, PADDING_X, 3 - PADDING_Y)
-				glow:SetAlpha(IsMouseButtonDown("LeftButton") and 0.6 or 0.3)
-				return
-			end
+			return true
+		end
+	end
+	return popupCover:IsMouseMotionFocus()
+end
+
+local function UpdateGlow()
+	if IsMouseOnCover() then
+		local frame, key = FindHintUnderMouse()
+		if frame and ns.GetKeyState(key) then
+			glow:SetScale(frame:GetEffectiveScale())
+			glow:ClearAllPoints()
+			glow:SetPoint("TOPLEFT", frame, -PADDING_X, PADDING_Y - 3)
+			glow:SetPoint("BOTTOMRIGHT", frame, PADDING_X, 3 - PADDING_Y)
+			glow:SetAlpha(IsMouseButtonDown("LeftButton") and 0.6 or 0.3)
+			return
 		end
 	end
 	glow:SetAlpha(0)
@@ -395,7 +426,13 @@ end
 local function CreateOptions()
 	ns.AddHeader(TEXT.hintsHeader)
 	for _, window in ipairs(WINDOWS) do
-		ns.AddCheckbox(TEXT[window.key], window.fixed and TEXT.hintsTooltip or TEXT.hintsTooltip .. "\n\n" .. TEXT.hintsLearned,
+		local tooltip = TEXT.hintsTooltip
+		if window.anywhere then
+			tooltip = TEXT.hintsPeace
+		elseif not window.fixed then
+			tooltip = tooltip .. "\n\n" .. TEXT.hintsLearned
+		end
+		ns.AddCheckbox(TEXT[window.key], tooltip,
 			function() return VirtualGamepadDB.hints[window.key] end,
 			function(value)
 				VirtualGamepadDB.hints[window.key] = value
@@ -418,6 +455,10 @@ loader:SetScript("OnEvent", function(self, _, name)
 	end
 	self:UnregisterEvent("ADDON_LOADED")
 
+	popupCover = CreateCover()
+	popupCover:Hide()
+	RegisterStateDriver(popupCover, "visibility", "[combat] hide") -- out of combat, Update decides
+
 	glow = CreateFrame("Frame")
 	glow:SetFrameStrata("FULLSCREEN_DIALOG")
 	glow:SetAlpha(0)
@@ -434,7 +475,7 @@ loader:SetScript("OnEvent", function(self, _, name)
 		end
 	end
 	ResetCovers()
-	VirtualGamepad.covers = covers
+	VirtualGamepad.covers, VirtualGamepad.popupCover = covers, popupCover
 	C_Timer.NewTicker(0.1, Update)
 	CreateOptions()
 end)

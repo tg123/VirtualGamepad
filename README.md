@@ -28,6 +28,7 @@ its keys does what the real key would do, in combat too.
  * The keys do what they do in windows. They do not run, jump or cast: for that, addons may not press keys for you.
  * In combat, the game does not let addons move or hide these buttons. So the place of the gamepad and of the hints can block clicks even while you do not see them. If that bothers you, turn off some windows in the options.
  * For some windows, the hints only work in combat after you have opened the window once out of combat. The options say which.
+ * The hints below the popup for the amount to split or buy only work out of combat, because it opens in a different place each time.
 
 ## Translations
 
