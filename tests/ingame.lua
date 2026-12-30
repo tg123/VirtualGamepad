@@ -76,7 +76,7 @@ end)
 
 Test("any", "the buttons are protected", function()
 	Check(#VirtualGamepad.buttons == 16, #VirtualGamepad.buttons .. " buttons")
-	local frames = { VirtualGamepad.pad, VirtualGamepad.body, VirtualGamepad.pad.toggle }
+	local frames = { VirtualGamepad.pad, VirtualGamepad.body, VirtualGamepad.pad.toggle, VirtualGamepad.popupCover }
 	for _, list in ipairs({ VirtualGamepad.buttons, VirtualGamepad.covers }) do
 		for _, button in ipairs(list) do
 			table.insert(frames, button)
@@ -106,12 +106,19 @@ end)
 Test("any", "visible hints are covered", function()
 	local count = 0
 	ns.ForEachHint(function(frame, key, footer)
+		local covers = VirtualGamepad.covers
+		if ns.FindWindow(footer.debugName).anywhere then
+			if ns.InCombat() then
+				return
+			end
+			covers = { VirtualGamepad.popupCover }
+		end
 		count = count + 1
 		local scale = frame:GetEffectiveScale()
 		local x, y = frame:GetCenter()
 		x, y = x * scale, y * scale
 		local covered = false
-		for _, cover in ipairs(VirtualGamepad.covers) do
+		for _, cover in ipairs(covers) do
 			local place = cover.place
 			covered = covered or cover:IsShown()
 				and x > place.left and x < place.right and y > place.bottom and y < place.top
@@ -203,6 +210,7 @@ Test("combat", "the keys and covers are there in combat", function()
 	for i, cover in ipairs(VirtualGamepad.covers) do
 		Check(cover:IsShown(), "cover " .. i .. " is hidden")
 	end
+	Check(not VirtualGamepad.popupCover:IsShown(), "the cover of the popup blocks clicks")
 end)
 
 function ns.RunTests()

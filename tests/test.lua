@@ -61,7 +61,7 @@ function F:IsMouseMotionFocus() return self.focus end
 function F:GetID() return 0 end
 function F:SetPoint(...) self.point = { ... } end
 function F:SetAlpha(a) self.alpha = a end
-F.UnregisterEvent = noop
+F.UnregisterEvent, F.Disable = noop, noop
 function F:GetName() return self.name end
 function F:RegisterForClicks(...) self.clicks = {...} end
 function F:GetHighlightTexture() self.hl = self.hl or { SetAlpha = function(s, a) s.a = a end } return self.hl end
@@ -401,10 +401,33 @@ VirtualGamepadDB.hints.quest = false clickHint(cover, hold.promptFrame) VirtualG
 combat = false fcm:FrameHidden(quest) tick() assert(not cover:IsShown()) print("ok  hints: not covered without a window")
 assert(#VirtualGamepadDB.places == #covers)
 
+-- the real amount popup, which opens somewhere else each time
+local popupCover, amountFrame, bought = VirtualGamepad.popupCover, CreateFrame("Frame", "StackSplitFrame", UIParent), L("bought")
+amountFrame.shown = false
+load("Blizzard_FrameXML/Mainline/StackSplitFrame.lua")
+for _, key in ipairs({ "StackSplitText", "StackItemCountText", "LeftButton", "RightButton", "OkayButton", "CancelButton", "SingleItemSplitBackground", "MultiItemSplitBackground" }) do amountFrame[key] = CreateFrame("Frame", nil, amountFrame) end
+Mixin(amountFrame, StackSplitMixin) amountFrame.StartFocus = nil amountFrame:SetScript("OnShow", amountFrame.OnShow) amountFrame:SetScript("OnHide", amountFrame.OnHide) amountFrame:SetupGamepad()
+local merchantItem = { SplitStack = function(_, amount) bought() log[#log + 1] = amount end }
+local prompts = {}
+local function openAmount(x)
+	amountFrame:OpenStackSplitFrame(20, merchantItem, "BOTTOMLEFT", "TOPLEFT", 1)
+	for i, binding in ipairs(amountFrame.footer.promptedBindings) do prompts[i] = binding.promptFrame prompts[i].x = x + i * 100 end
+	tick() tick() log = {}
+end
+local saved = #covers
+openAmount(100) assert(popupCover:IsShown() and popupCover.place.left == 293 and popupCover.place.right == 467, "the popup is not covered") print("ok  hints: the amount popup is covered")
+StackSplitRightButton_OnClick() clickHint(popupCover, prompts[1]) assert(amountFrame:IsShown()) expect("hints: the amount hint does nothing", "")
+clickHint(popupCover, prompts[2]) assert(not amountFrame:IsShown()) expect("hints: Okay takes the amount of the popup", "bought 2")
+tick() assert(not popupCover:IsShown())
+openAmount(700) assert(popupCover:IsShown() and popupCover.place.left == 893) clickHint(popupCover, prompts[3]) assert(not amountFrame:IsShown()) expect("hints: Cancel closes the popup", "")
+assert(#covers == saved and #VirtualGamepadDB.places == saved and not findCover("StackSplitFooter")) print("ok  hints: the places of the popup are not remembered")
+openAmount(100) assert(popupCover.driver == "[combat] hide") combat = true popupCover:Hide() tick() assert(not popupCover:IsShown()) combat = false tick() assert(popupCover:IsShown()) print("ok  hints: the popup is only covered out of combat")
+VirtualGamepadDB.hints.amount = false tick() assert(not popupCover:IsShown()) VirtualGamepadDB.hints.amount = true tick() tick() assert(popupCover:IsShown()) print("ok  hints: the popup can be turned off")
+
 -- keyboard and mouse
 local function countDrivers() local n = pad.driver and 1 or 0 for _, c in ipairs(covers) do if c.driver then n = n + 1 end end return n end
 assert(#covers > 0 and countDrivers() == #covers + 1)
-keyboardMode = true tick() assert(countDrivers() == 0 and not pad:IsShown()) for _, c in ipairs(covers) do assert(not c:IsShown()) end
+keyboardMode = true tick() assert(countDrivers() == 0 and not pad:IsShown()) for _, c in ipairs(covers) do assert(not c:IsShown()) end assert(not popupCover:IsShown())
 SlashCmdList.VIRTUALGAMEPAD("") assert(not VirtualGamepad.options:IsShown()) print("ok  nothing on the screen with keyboard and mouse, not even in combat")
 keyboardMode = nil tick() assert(countDrivers() == #covers + 1 and pad:IsShown()) print("ok  back with the gamepad UI")
 print("ALL PASSED")
